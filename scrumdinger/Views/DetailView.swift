@@ -1,0 +1,86 @@
+//
+//  DetailView.swift
+//  scrumdinger
+//
+//  Created by Rishi Shah on 23/09/25.
+//
+
+import SwiftUI
+
+struct DetailView: View {
+    @Binding var scrum: DailyScrum
+    
+    @State private var editingScrum = DailyScrum.emptyScrum
+    
+    @State private var isPresentingEditingView = false
+    
+    var body: some View {
+        List{
+            Section(header: Text("Meeting Info")) {
+                NavigationLink(destination: MeetingView(scrum: $scrum)){
+                    Label("Start Meeting", systemImage: "timer")
+                        .font(.headline)
+                        .foregroundColor(.accentColor)
+                }
+                HStack {
+                    Label("Length", systemImage: "clock")
+                    Spacer()
+                    Text("\(scrum.lengthInMinutes) minutes")
+                }
+                .accessibilityElement(children: .combine)
+                
+                HStack {
+                    Label("Theme", systemImage: "paintpalette")
+                    Spacer()
+                    Text(scrum.theme.name)
+                        .padding(4)
+                        .foregroundColor(scrum.theme.accentColor)
+                        .background(scrum.theme.mainColor)
+                        .cornerRadius(4)
+                }
+                .accessibilityElement(children: .combine)
+                
+            }
+            Section(header: Text("Attendee")){
+                ForEach(scrum.attendees){
+                    attendee in
+                    Label(attendee.name, systemImage: "person")
+                }
+            }
+        }
+        .navigationTitle(scrum.title)
+        .toolbar{
+            Button("Edit"){
+                isPresentingEditingView = true
+                editingScrum = scrum
+            }
+        }
+        .sheet(isPresented: $isPresentingEditingView){
+            NavigationStack{
+                DetailEditView(scrum: $editingScrum)
+                    .navigationTitle(scrum.title)
+                    .toolbar {
+                        ToolbarItem(placement:.cancellationAction){
+                            Button("Cancel") {
+                                isPresentingEditingView = false
+                            }
+                        }
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") {
+                                    isPresentingEditingView = false
+                                    scrum = editingScrum
+                            }
+                        }
+                                                    
+                    }
+                }
+            }
+    }
+}
+
+#Preview {
+    @Previewable @State var scrum = DailyScrum.sampleData[0]
+    NavigationStack{
+        DetailView(scrum: $scrum)
+    }
+}

@@ -1,0 +1,35 @@
+//
+//  ScrumViews.swift
+//  scrumdinger
+//
+//  Created by Rishi Shah on 22/09/25.
+//
+
+import SwiftUI
+
+struct ScrumViews: View {
+    @Binding var scrums: [DailyScrum]
+    var body: some View {
+        NavigationStack{
+            List($scrums){ $scrum in
+                NavigationLink(destination: DetailView(scrum: $scrum)) {
+                    CardView(scrum: scrum)
+                    
+                }
+                .listRowBackground(scrum.theme.mainColor)
+            }
+            .navigationTitle("Daily Scrums")
+            .toolbar(){
+                Button(action: {}){
+                    Image(systemName: "plus")
+                }
+                .accessibilityLabel("New Scrum")
+            }
+        }
+    }
+}
+
+#Preview {
+    @Previewable @State var scrums = DailyScrum.sampleData
+    ScrumViews(scrums: $scrums)
+}
